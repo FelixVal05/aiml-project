@@ -6,36 +6,30 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 min-h-screen py-10">
-
 <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-md p-8">
-    <h2 class="text-2xl font-bold text-center text-blue-700 mb-6">Hasil Prediksi Grade</h2>
+    <h2 class="text-2xl font-bold text-center text-blue-700 mb-6">Hasil Prediksi Nilai Ujian</h2>
 
-    {{-- Grade Result --}}
     <div class="text-center mb-8">
-        <span class="text-8xl font-extrabold
-            @if($result['grade'] == 'A') text-green-500
-            @elseif($result['grade'] == 'B') text-blue-500
-            @elseif($result['grade'] == 'C') text-yellow-500
+        <div class="text-8xl font-extrabold
+            @if($result['predicted_score'] >= 80) text-green-500
+            @elseif($result['predicted_score'] >= 70) text-blue-500
+            @elseif($result['predicted_score'] >= 60) text-yellow-500
             @else text-red-500 @endif">
-            {{ $result['grade'] }}
-        </span>
-        <p class="text-gray-500 mt-2">Prediksi grade berdasarkan {{ $result['k'] }} tetangga terdekat</p>
-    </div>
-
-    {{-- Voting --}}
-    <div class="mb-6">
-        <h4 class="font-semibold text-gray-700 mb-3">Hasil Voting:</h4>
-        <div class="flex gap-3">
-            @foreach($result['votes'] as $grade => $count)
-                <div class="flex-1 text-center bg-gray-50 border rounded-xl py-3">
-                    <div class="text-2xl font-bold text-blue-600">{{ $count }}</div>
-                    <div class="text-sm text-gray-500">Grade {{ $grade }}</div>
-                </div>
-            @endforeach
+            {{ $result['predicted_score'] }}
+        </div>
+        <p class="text-gray-500 mt-2">Prediksi nilai ujian berdasarkan {{ $result['k'] }} tetangga terdekat</p>
+        <div class="mt-3 inline-block px-4 py-1 rounded-full text-sm font-semibold
+            @if($result['predicted_score'] >= 80) bg-green-100 text-green-700
+            @elseif($result['predicted_score'] >= 70) bg-blue-100 text-blue-700
+            @elseif($result['predicted_score'] >= 60) bg-yellow-100 text-yellow-700
+            @else bg-red-100 text-red-700 @endif">
+            @if($result['predicted_score'] >= 80) Sangat Baik
+            @elseif($result['predicted_score'] >= 70) Baik
+            @elseif($result['predicted_score'] >= 60) Cukup
+            @else Perlu Ditingkatkan @endif
         </div>
     </div>
 
-    {{-- Neighbors Table --}}
     <div>
         <h4 class="font-semibold text-gray-700 mb-3">Detail {{ $result['k'] }} Tetangga Terdekat:</h4>
         <div class="overflow-x-auto">
@@ -44,10 +38,10 @@
                     <tr>
                         <th class="px-4 py-2">#</th>
                         <th class="px-4 py-2">Jarak</th>
-                        <th class="px-4 py-2">Grade</th>
-                        <th class="px-4 py-2">Midterm</th>
-                        <th class="px-4 py-2">Kehadiran</th>
+                        <th class="px-4 py-2">Nilai Ujian</th>
+                        <th class="px-4 py-2">Jam Belajar</th>
                         <th class="px-4 py-2">Motivasi</th>
+                        <th class="px-4 py-2">Stres</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,15 +50,15 @@
                             <td class="px-4 py-2">{{ $i + 1 }}</td>
                             <td class="px-4 py-2">{{ number_format($neighbor['distance'], 4) }}</td>
                             <td class="px-4 py-2 font-semibold
-                                @if($neighbor['grade'] == 'A') text-green-600
-                                @elseif($neighbor['grade'] == 'B') text-blue-600
-                                @elseif($neighbor['grade'] == 'C') text-yellow-600
+                                @if($neighbor['exam_score'] >= 80) text-green-600
+                                @elseif($neighbor['exam_score'] >= 70) text-blue-600
+                                @elseif($neighbor['exam_score'] >= 60) text-yellow-600
                                 @else text-red-600 @endif">
-                                {{ $neighbor['grade'] }}
+                                {{ $neighbor['exam_score'] }}
                             </td>
-                            <td class="px-4 py-2">{{ $neighbor['data']['nilai_midterm'] }}</td>
-                            <td class="px-4 py-2">{{ $neighbor['data']['kehadiran'] }}</td>
-                            <td class="px-4 py-2">{{ $neighbor['data']['motivasi'] }}</td>
+                            <td class="px-4 py-2">{{ $neighbor['data']['study_hours_per_day'] }} jam</td>
+                            <td class="px-4 py-2">{{ $neighbor['data']['motivation_level'] }}/10</td>
+                            <td class="px-4 py-2">{{ $neighbor['data']['stress_level'] }}/10</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -79,6 +73,5 @@
         </a>
     </div>
 </div>
-
 </body>
 </html>
