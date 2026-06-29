@@ -40,22 +40,68 @@
             border-color:var(--violet);
             box-shadow:0 0 0 3px rgba(108,142,245,0.20);
         }
-        .field::placeholder{ color:var(--muted); }
 
         select{
             -webkit-appearance:none;
             -moz-appearance:none;
             appearance:none;
         }
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button{ opacity:0.6; }
 
-        /* Error state for any field that failed validation */
-        .field.has-error{
-            border-color:#E2897E !important;
-            background:#FDF4F3 !important;
-            box-shadow:0 0 0 3px rgba(226,137,126,0.16) !important;
+        /* Slider styles */
+        .slider-wrap{ position:relative; }
+        input[type=range]{
+            -webkit-appearance:none;
+            appearance:none;
+            width:100%;
+            height:6px;
+            border-radius:999px;
+            background:var(--border);
+            outline:none;
+            cursor:pointer;
+            border:none;
+            padding:0;
         }
+        input[type=range]::-webkit-slider-thumb{
+            -webkit-appearance:none;
+            appearance:none;
+            width:18px; height:18px;
+            border-radius:50%;
+            background:var(--violet);
+            box-shadow:0 0 0 3px rgba(108,142,245,0.20);
+            cursor:pointer;
+            transition:box-shadow .15s ease, transform .15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover{
+            box-shadow:0 0 0 5px rgba(108,142,245,0.25);
+            transform:scale(1.1);
+        }
+        input[type=range]::-moz-range-thumb{
+            width:18px; height:18px;
+            border-radius:50%;
+            background:var(--violet);
+            border:none;
+            cursor:pointer;
+        }
+        .slider-value{
+            font-family:'JetBrains Mono',monospace;
+            font-size:13px;
+            color:var(--cyan);
+            background:var(--surface-2);
+            border:1px solid var(--border);
+            border-radius:8px;
+            padding:2px 10px;
+            min-width:44px;
+            text-align:center;
+        }
+        .slider-labels{
+            display:flex;
+            justify-content:space-between;
+            margin-top:4px;
+            font-size:11px;
+            color:var(--muted);
+            font-family:'JetBrains Mono',monospace;
+        }
+
         .field-error-msg{
             display:none;
             align-items:center;
@@ -66,7 +112,6 @@
         }
         .field-error-msg.is-visible{ display:flex; }
 
-        /* Custom dropdown (replaces native <select> appearance) */
         .dd{ position:relative; }
         .dd.is-open{ z-index:50; }
         .dd-trigger{
@@ -85,7 +130,6 @@
             border-color:var(--violet);
             box-shadow:0 0 0 3px rgba(108,142,245,0.20);
         }
-
         .dd-menu{
             position:absolute;
             top:calc(100% + 6px);
@@ -117,24 +161,12 @@
             cursor:pointer;
             transition:background-color .12s ease;
         }
-        .dd-option:hover, .dd-option.is-focused{
-            background:var(--surface-2);
-        }
-        .dd-option.is-selected{
-            color:var(--violet);
-            font-weight:600;
-        }
-        .dd-option-check{
-            color:var(--cyan);
-            flex-shrink:0;
-            opacity:0;
-        }
+        .dd-option:hover{ background:var(--surface-2); }
+        .dd-option.is-selected{ color:var(--violet); font-weight:600; }
+        .dd-option-check{ color:var(--cyan); flex-shrink:0; opacity:0; }
         .dd-option.is-selected .dd-option-check{ opacity:1; }
 
-        .panel{
-            scroll-margin-top:24px;
-            position:relative;
-        }
+        .panel{ scroll-margin-top:24px; position:relative; }
         .panel::before{
             content:"";
             position:absolute;
@@ -149,7 +181,6 @@
             box-shadow:0 0 14px rgba(108,142,245,0.45);
         }
 
-        /* Feature-vector rail */
         .rail-track{ position:relative; width:6px; border-radius:999px; background:var(--border); }
         .rail-fill{
             position:absolute; left:0; width:100%; border-radius:999px;
@@ -167,13 +198,6 @@
         }
         .rail-label.is-active{ color:var(--cyan); }
 
-        .progress-dot{ transition:background-color .3s ease; }
-        .progress-label{ transition:color .3s ease; }
-
-        .glow-dot{
-            box-shadow:0 0 0 4px rgba(108,142,245,0.10);
-        }
-
         @media (prefers-reduced-motion: reduce){
             *{ transition:none !important; animation:none !important; }
         }
@@ -183,9 +207,8 @@
 
 <div class="max-w-7xl mx-auto px-5 md:px-10 py-10 md:py-14">
 
-    {{-- HERO / MASTHEAD --}}
+    {{-- HERO --}}
     <div class="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-8 mb-12 md:mb-16 items-stretch">
-
         <div class="rounded-2xl p-7 md:p-9 flex flex-col justify-center" style="background:var(--surface); border:1px solid var(--border)">
             <div class="flex items-center gap-2 mb-4">
                 <span class="w-1.5 h-1.5 rounded-full" style="background:var(--cyan)"></span>
@@ -197,35 +220,28 @@
             <p class="text-sm md:text-[15px] leading-relaxed max-w-xl" style="color:var(--muted)">
                 Model ini membandingkan profil kamu dengan
                 <span class="font-mono" style="color:var(--text)">{{ $total_data }}</span>
-                data mahasiswa lain, lalu mengambil rata-rata nilai ujian dari tetangga terdekat &mdash;
-                mahasiswa dengan kebiasaan dan kondisi paling mirip denganmu.
+                data mahasiswa lain, lalu mengambil rata-rata nilai ujian dari tetangga terdekat.
             </p>
         </div>
-
-        {{-- How it works mini diagram --}}
         <div class="rounded-2xl p-7 md:p-9 flex flex-col" style="background:var(--surface); border:1px solid var(--border)">
             <p class="font-mono text-[11px] tracking-widest uppercase mb-5" style="color:var(--muted)">Cara Kerja</p>
             <div class="flex items-center justify-between flex-1">
                 <div class="flex flex-col items-center gap-2">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center glow-dot" style="background:var(--surface-2); border:1px solid var(--border)">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background:var(--surface-2); border:1px solid var(--border)">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg>
                     </div>
                     <p class="text-[11px] text-center leading-tight" style="color:var(--muted)">Input<br>profilmu</p>
                 </div>
-
-                <svg width="28" height="12" viewBox="0 0 28 12" fill="none" class="shrink-0 mx-1"><line x1="0" y1="6" x2="22" y2="6" stroke="var(--border)" stroke-width="1.5"></line><polyline points="17 1 22 6 17 11" stroke="var(--border)" stroke-width="1.5" fill="none"></polyline></svg>
-
+                <svg width="28" height="12" viewBox="0 0 28 12" fill="none"><line x1="0" y1="6" x2="22" y2="6" stroke="var(--border)" stroke-width="1.5"></line><polyline points="17 1 22 6 17 11" stroke="var(--border)" stroke-width="1.5" fill="none"></polyline></svg>
                 <div class="flex flex-col items-center gap-2">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center glow-dot" style="background:var(--surface-2); border:1px solid var(--border)">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="12" cy="16" r="2.5"></circle><circle cx="12" cy="12" r="1.2" fill="var(--cyan)"></circle></svg>
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background:var(--surface-2); border:1px solid var(--border)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="12" cy="16" r="2.5"></circle></svg>
                     </div>
                     <p class="text-[11px] text-center leading-tight" style="color:var(--muted)">Cari K<br>tetangga</p>
                 </div>
-
-                <svg width="28" height="12" viewBox="0 0 28 12" fill="none" class="shrink-0 mx-1"><line x1="0" y1="6" x2="22" y2="6" stroke="var(--border)" stroke-width="1.5"></line><polyline points="17 1 22 6 17 11" stroke="var(--border)" stroke-width="1.5" fill="none"></polyline></svg>
-
+                <svg width="28" height="12" viewBox="0 0 28 12" fill="none"><line x1="0" y1="6" x2="22" y2="6" stroke="var(--border)" stroke-width="1.5"></line><polyline points="17 1 22 6 17 11" stroke="var(--border)" stroke-width="1.5" fill="none"></polyline></svg>
                 <div class="flex flex-col items-center gap-2">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center glow-dot" style="background:var(--surface-2); border:1px solid var(--border)">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background:var(--surface-2); border:1px solid var(--border)">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h2v4H3zM7 13h2v8H7zM11 9h2v12h-2zM15 5h2v16h-2z"></path></svg>
                     </div>
                     <p class="text-[11px] text-center leading-tight" style="color:var(--muted)">Rata-rata<br>nilai</p>
@@ -233,7 +249,7 @@
             </div>
             <div class="mt-6 pt-5 flex items-center justify-between" style="border-top:1px solid var(--border)">
                 <span class="font-mono text-xs" style="color:var(--muted)">Parameter K</span>
-                <span class="font-mono text-xs px-2.5 py-1 rounded-md" style="background:var(--surface-2); color:var(--cyan); border:1px solid var(--border)">k = 45</span>
+                <span class="font-mono text-xs px-2.5 py-1 rounded-md" style="background:var(--surface-2); color:var(--cyan); border:1px solid var(--border)">k = {{ (int) round(sqrt($total_data)) }}</span>
             </div>
         </div>
     </div>
@@ -243,7 +259,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-[56px_1fr_240px] gap-8 md:gap-10">
 
-            {{-- LEFT: feature-vector rail --}}
+            {{-- Rail --}}
             <div class="hidden lg:block">
                 <div class="sticky top-10 flex flex-col items-center">
                     <p class="font-mono text-[10px] tracking-widest uppercase mb-4" style="color:var(--muted)">Vektor</p>
@@ -252,7 +268,6 @@
                         <div class="rail-fill" data-segment="2" style="top:25%; height:25%;"></div>
                         <div class="rail-fill" data-segment="3" style="top:50%; height:25%;"></div>
                         <div class="rail-fill" data-segment="4" style="top:75%; height:25%;"></div>
-
                         <span class="rail-label is-active" data-label="1" style="top:12.5%;">01</span>
                         <span class="rail-label" data-label="2" style="top:37.5%;">02</span>
                         <span class="rail-label" data-label="3" style="top:62.5%;">03</span>
@@ -261,7 +276,7 @@
                 </div>
             </div>
 
-            {{-- CENTER: form panels --}}
+            {{-- Form panels --}}
             <div class="flex flex-col gap-6">
 
                 {{-- PANEL 01 — Data Pribadi --}}
@@ -275,13 +290,18 @@
                             <h3 class="font-display text-lg font-semibold" style="color:var(--text)">Data Pribadi</h3>
                         </div>
                     </div>
-
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        {{-- Usia: slider 16-28 --}}
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Usia <span class="font-mono text-xs" style="color:var(--muted)">(16&ndash;28)</span></label>
-                            <input type="number" name="age" min="16" max="28" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Usia</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="age" min="16" max="28" step="1" value="20" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">20</span>
+                            </div>
+                            <div class="slider-labels"><span>16</span><span>28</span></div>
                         </div>
+
                         <div>
                             <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jenis Kelamin</label>
                             <select name="gender" required class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
@@ -340,18 +360,26 @@
                             <h3 class="font-display text-lg font-semibold" style="color:var(--text)">Kebiasaan Belajar</h3>
                         </div>
                     </div>
-
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jam Belajar per Hari <span class="font-mono text-xs" style="color:var(--muted)">(0&ndash;12)</span></label>
-                            <input type="number" name="study_hours_per_day" min="0" max="12" step="0.5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jam Belajar per Hari</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="study_hours_per_day" min="0" max="24" step="0.5" value="4" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">4</span>
+                            </div>
+                            <div class="slider-labels"><span>0</span><span>24 jam</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Kehadiran % <span class="font-mono text-xs" style="color:var(--muted)">(40&ndash;100)</span></label>
-                            <input type="number" name="attendance_percentage" min="40" max="100" step="0.1" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Kehadiran %</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="attendance_percentage" min="0" max="100" step="1" value="80" class="flex-1" oninput="this.nextElementSibling.textContent=this.value+'%'">
+                                <span class="slider-value">80%</span>
+                            </div>
+                            <div class="slider-labels"><span>0%</span><span>100%</span></div>
                         </div>
+
                         <div>
                             <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Lingkungan Belajar</label>
                             <select name="study_environment" required class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
@@ -385,20 +413,29 @@
                                 <option value="No">Tidak</option>
                             </select>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Manajemen Waktu <span class="font-mono text-xs" style="color:var(--muted)">(1&ndash;10)</span></label>
-                            <input type="number" name="time_management_score" min="1" max="10" step="0.5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Manajemen Waktu</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="time_management_score" min="1" max="10" step="0.5" value="5" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">5</span>
+                            </div>
+                            <div class="slider-labels"><span>1</span><span>10</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Motivasi <span class="font-mono text-xs" style="color:var(--muted)">(1&ndash;10)</span></label>
-                            <input type="number" name="motivation_level" min="1" max="10" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Motivasi</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="motivation_level" min="1" max="10" step="1" value="5" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">5</span>
+                            </div>
+                            <div class="slider-labels"><span>1</span><span>10</span></div>
                         </div>
+
                     </div>
                 </section>
 
-                {{-- PANEL 03 — Kondisi Psikologis & Kesehatan --}}
+                {{-- PANEL 03 — Psikologis & Kesehatan --}}
                 <section class="panel rounded-2xl pl-7 pr-6 md:pl-9 md:pr-7 py-6 md:py-7" style="background:var(--surface); border:1px solid var(--border)" data-panel="3">
                     <div class="flex items-center gap-3 mb-6 pb-4" style="border-bottom:1px solid var(--border)">
                         <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:rgba(108,142,245,0.12)">
@@ -409,33 +446,53 @@
                             <h3 class="font-display text-lg font-semibold" style="color:var(--text)">Psikologis &amp; Kesehatan</h3>
                         </div>
                     </div>
-
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jam Tidur per Hari <span class="font-mono text-xs" style="color:var(--muted)">(4&ndash;12)</span></label>
-                            <input type="number" name="sleep_hours" min="4" max="12" step="0.5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jam Tidur per Hari</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="sleep_hours" min="0" max="24" step="0.5" value="7" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">7</span>
+                            </div>
+                            <div class="slider-labels"><span>0</span><span>24 jam</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Tingkat Stres <span class="font-mono text-xs" style="color:var(--muted)">(1&ndash;10)</span></label>
-                            <input type="number" name="stress_level" min="1" max="10" step="0.5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Tingkat Stres</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="stress_level" min="1" max="10" step="0.5" value="5" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">5</span>
+                            </div>
+                            <div class="slider-labels"><span>1</span><span>10</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Kecemasan Ujian <span class="font-mono text-xs" style="color:var(--muted)">(5&ndash;10)</span></label>
-                            <input type="number" name="exam_anxiety_score" min="5" max="10" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Kecemasan Ujian</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="exam_anxiety_score" min="1" max="10" step="1" value="5" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">5</span>
+                            </div>
+                            <div class="slider-labels"><span>1</span><span>10</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Kesehatan Mental <span class="font-mono text-xs" style="color:var(--muted)">(1&ndash;10)</span></label>
-                            <input type="number" name="mental_health_rating" min="1" max="10" step="0.5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Kesehatan Mental</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="mental_health_rating" min="1" max="10" step="0.5" value="7" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">7</span>
+                            </div>
+                            <div class="slider-labels"><span>1</span><span>10</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Frekuensi Olahraga per Minggu <span class="font-mono text-xs" style="color:var(--muted)">(0&ndash;7)</span></label>
-                            <input type="number" name="exercise_frequency" min="0" max="7" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Frekuensi Olahraga per Minggu</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="exercise_frequency" min="0" max="7" step="1" value="3" class="flex-1" oninput="this.nextElementSibling.textContent=this.value+'x'">
+                                <span class="slider-value">3x</span>
+                            </div>
+                            <div class="slider-labels"><span>0</span><span>7x</span></div>
                         </div>
+
                         <div>
                             <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Kualitas Makan</label>
                             <select name="diet_quality" required class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
@@ -458,28 +515,47 @@
                             <h3 class="font-display text-lg font-semibold" style="color:var(--text)">Teknologi &amp; Sosial</h3>
                         </div>
                     </div>
-
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jam Media Sosial per Hari <span class="font-mono text-xs" style="color:var(--muted)">(0&ndash;5)</span></label>
-                            <input type="number" name="social_media_hours" min="0" max="5" step="0.5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jam Media Sosial per Hari</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="social_media_hours" min="0" max="24" step="0.5" value="2" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">2</span>
+                            </div>
+                            <div class="slider-labels"><span>0</span><span>24 jam</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jam Netflix per Hari <span class="font-mono text-xs" style="color:var(--muted)">(0&ndash;4)</span></label>
-                            <input type="number" name="netflix_hours" min="0" max="4" step="0.5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Jam Netflix per Hari</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="netflix_hours" min="0" max="24" step="0.5" value="1" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">1</span>
+                            </div>
+                            <div class="slider-labels"><span>0</span><span>24 jam</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Total Screen Time per Hari <span class="font-mono text-xs" style="color:var(--muted)">(0&ndash;21)</span></label>
-                            <input type="number" name="screen_time" min="0" max="21" step="0.5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Total Screen Time per Hari</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="screen_time" min="0" max="24" step="0.5" value="5" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">5</span>
+                            </div>
+                            <div class="slider-labels"><span>0</span><span>24 jam</span></div>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Aktivitas Sosial <span class="font-mono text-xs" style="color:var(--muted)">(0&ndash;5)</span></label>
-                            <input type="number" name="social_activity" min="0" max="5" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Aktivitas Sosial per Hari</label>
+                            <select name="social_activity" required class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                                <option value="0">0 — Tidak pernah sosialisasi</option>
+                                <option value="1">1 — Sangat jarang</option>
+                                <option value="2">2 — Jarang</option>
+                                <option value="3" selected="selected">3 — Kadang-kadang</option>
+                                <option value="4">4 — Sering</option>
+                                <option value="5">5 — Sangat aktif</option>
+                            </select>
                         </div>
+
                         <div>
                             <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Kualitas Internet</label>
                             <select name="internet_quality" required class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
@@ -488,18 +564,23 @@
                                 <option value="Low">Rendah</option>
                             </select>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Dukungan Orang Tua <span class="font-mono text-xs" style="color:var(--muted)">(1&ndash;10)</span></label>
-                            <input type="number" name="parental_support_level" min="1" max="10" required
-                                class="field w-full border rounded-lg px-3.5 py-2.5 text-sm">
+                            <label class="block text-sm font-medium mb-1.5" style="color:var(--text)">Dukungan Orang Tua</label>
+                            <div class="flex items-center gap-3 mb-1">
+                                <input type="range" name="parental_support_level" min="1" max="10" step="1" value="7" class="flex-1" oninput="this.nextElementSibling.textContent=this.value">
+                                <span class="slider-value">7</span>
+                            </div>
+                            <div class="slider-labels"><span>1</span><span>10</span></div>
                         </div>
+
                     </div>
                 </section>
 
-                {{-- Submit (mobile/tablet inline; desktop uses the right rail button instead) --}}
+                {{-- Submit mobile --}}
                 <div class="flex lg:hidden items-center justify-between gap-4 pt-2">
                     <button type="submit"
-                        class="w-full flex items-center justify-center gap-2 font-semibold text-sm px-7 py-3.5 rounded-xl transition-colors"
+                        class="w-full flex items-center justify-center gap-2 font-semibold text-sm px-7 py-3.5 rounded-xl"
                         style="background:linear-gradient(90deg, var(--violet), var(--cyan)); color:#FFFFFF;">
                         <span>Jalankan Prediksi</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
@@ -507,13 +588,11 @@
                 </div>
             </div>
 
-            {{-- RIGHT: model info + sticky submit (desktop) --}}
+            {{-- RIGHT: sticky panel --}}
             <div class="hidden lg:block">
                 <div class="sticky top-10 flex flex-col gap-5">
-
                     <div class="rounded-2xl p-5" style="background:var(--surface); border:1px solid var(--border)">
                         <p class="font-mono text-[11px] tracking-widest uppercase mb-4" style="color:var(--muted)">Info Model</p>
-
                         <div class="flex flex-col gap-3.5">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs" style="color:var(--muted)">Algoritma</span>
@@ -525,7 +604,7 @@
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="text-xs" style="color:var(--muted)">Nilai K</span>
-                                <span class="font-mono text-xs" style="color:var(--cyan)">45</span>
+                                <span class="font-mono text-xs" style="color:var(--cyan)">{{ (int) round(sqrt($total_data)) }}</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="text-xs" style="color:var(--muted)">Metrik Jarak</span>
@@ -563,8 +642,7 @@
                     <button type="submit"
                         class="w-full flex items-center justify-center gap-2 font-semibold text-sm px-6 py-3.5 rounded-xl transition-opacity"
                         style="background:linear-gradient(90deg, var(--violet), var(--cyan)); color:#FFFFFF;"
-                        onmouseover="this.style.opacity='0.9'"
-                        onmouseout="this.style.opacity='1'">
+                        onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
                         <span>Jalankan Prediksi</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </button>
@@ -577,298 +655,111 @@
 </div>
 
 <script>
-    (function(){
-        var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
-        var fills = document.querySelectorAll('.rail-fill');
-        var labels = document.querySelectorAll('.rail-label');
-        var progressDots = document.querySelectorAll('.progress-dot');
-        var progressLabels = document.querySelectorAll('.progress-label');
-        if(!panels.length) return;
+(function(){
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+    var fills = document.querySelectorAll('.rail-fill');
+    var labels = document.querySelectorAll('.rail-label');
+    var progressDots = document.querySelectorAll('.progress-dot');
+    var progressLabels = document.querySelectorAll('.progress-label');
+    if(!panels.length) return;
 
-        function setActive(id){
-            panels.forEach(function(p){
-                p.classList.toggle('is-active', p.getAttribute('data-panel') === id);
-            });
-            fills.forEach(function(f){
-                f.classList.toggle('is-active', f.getAttribute('data-segment') === id);
-            });
-            labels.forEach(function(l){
-                l.classList.toggle('is-active', l.getAttribute('data-label') === id);
-            });
-            progressDots.forEach(function(d){
-                var active = d.getAttribute('data-progress') === id;
-                d.classList.toggle('is-active', active);
-                d.style.background = active ? 'var(--cyan)' : 'var(--border)';
-            });
-            progressLabels.forEach(function(l){
-                var active = l.getAttribute('data-progress-label') === id;
-                l.classList.toggle('is-active', active);
-                l.style.color = active ? 'var(--text)' : 'var(--muted)';
-            });
+    function setActive(id){
+        panels.forEach(function(p){ p.classList.toggle('is-active', p.getAttribute('data-panel')===id); });
+        fills.forEach(function(f){ f.classList.toggle('is-active', f.getAttribute('data-segment')===id); });
+        labels.forEach(function(l){ l.classList.toggle('is-active', l.getAttribute('data-label')===id); });
+        progressDots.forEach(function(d){
+            var active = d.getAttribute('data-progress')===id;
+            d.style.background = active ? 'var(--cyan)' : 'var(--border)';
+        });
+        progressLabels.forEach(function(l){
+            var active = l.getAttribute('data-progress-label')===id;
+            l.style.color = active ? 'var(--text)' : 'var(--muted)';
+        });
+    }
+
+    function updateActivePanel(){
+        var refY = window.innerHeight * 0.3;
+        var atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 4);
+        var current = panels[0].getAttribute('data-panel');
+        for(var i=0;i<panels.length;i++){
+            var rect = panels[i].getBoundingClientRect();
+            if(rect.top <= refY) current = panels[i].getAttribute('data-panel');
         }
+        if(atBottom) current = panels[panels.length-1].getAttribute('data-panel');
+        setActive(current);
+    }
 
-        function updateActivePanel(){
-            // Reference line: a fixed point near the upper third of the viewport.
-            // Whichever panel's vertical span contains this line is the active one.
-            // For the very last panel, also treat "scrolled to bottom of page" as active,
-            // so segment 04 lights up even if that panel is taller than the viewport.
-            var refY = window.innerHeight * 0.3;
-            var atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 4);
-
-            var current = panels[0].getAttribute('data-panel');
-
-            for (var i = 0; i < panels.length; i++) {
-                var rect = panels[i].getBoundingClientRect();
-                if (rect.top <= refY && rect.bottom > refY) {
-                    current = panels[i].getAttribute('data-panel');
-                    break;
-                }
-                if (rect.top <= refY) {
-                    current = panels[i].getAttribute('data-panel');
-                }
-            }
-
-            if (atBottom) {
-                current = panels[panels.length - 1].getAttribute('data-panel');
-            }
-
-            setActive(current);
-        }
-
-        var ticking = false;
-        function onScroll(){
-            if (!ticking) {
-                ticking = true;
-                requestAnimationFrame(function(){
-                    updateActivePanel();
-                    ticking = false;
-                });
-            }
-        }
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll);
-        updateActivePanel();
-    })();
+    var ticking = false;
+    window.addEventListener('scroll', function(){
+        if(!ticking){ ticking=true; requestAnimationFrame(function(){ updateActivePanel(); ticking=false; }); }
+    }, {passive:true});
+    window.addEventListener('resize', updateActivePanel);
+    updateActivePanel();
+})();
 </script>
 
 <script>
-    // ---- Custom dropdown: upgrades every <select class="field"> into a styled listbox ----
-    (function(){
-        var selects = document.querySelectorAll('select.field');
-
-        selects.forEach(function(select){
-            var options = Array.prototype.slice.call(select.options);
-            var name = select.getAttribute('name');
-            var isRequired = select.hasAttribute('required');
-
-            var wrapper = document.createElement('div');
-            wrapper.className = 'dd';
-
-            var trigger = document.createElement('button');
-            trigger.type = 'button';
-            trigger.className = 'field dd-trigger w-full border rounded-lg px-3.5 py-2.5 text-sm';
-
-            var labelSpan = document.createElement('span');
-            labelSpan.className = 'dd-trigger-label';
-
-            var chevron = document.createElement('span');
-            chevron.className = 'dd-chevron';
-            chevron.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
-
-            trigger.appendChild(labelSpan);
-            trigger.appendChild(chevron);
-
-            var menu = document.createElement('div');
-            menu.className = 'dd-menu';
-            menu.setAttribute('role', 'listbox');
-
-            var optionEls = [];
-            options.forEach(function(opt){
-                var optEl = document.createElement('div');
-                optEl.className = 'dd-option';
-                optEl.setAttribute('role', 'option');
-                optEl.setAttribute('data-value', opt.value);
-
-                var textSpan = document.createElement('span');
-                textSpan.textContent = opt.textContent;
-
-                var check = document.createElement('span');
-                check.className = 'dd-option-check';
-                check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-
-                optEl.appendChild(textSpan);
-                optEl.appendChild(check);
-                menu.appendChild(optEl);
-                optionEls.push(optEl);
-
-                if (opt.selected || (!select.value && opt === options[0])) {
-                    labelSpan.textContent = opt.textContent;
-                    optEl.classList.add('is-selected');
-                }
-
-                optEl.addEventListener('click', function(){
-                    select.value = opt.value;
-                    labelSpan.textContent = opt.textContent;
-                    labelSpan.classList.remove('is-placeholder');
-                    optionEls.forEach(function(o){ o.classList.remove('is-selected'); });
-                    optEl.classList.add('is-selected');
-                    closeMenu();
-                    trigger.classList.remove('has-error');
-                    var errMsg = wrapper.parentElement.querySelector('.field-error-msg');
-                    if (errMsg) errMsg.classList.remove('is-visible');
-                    select.dispatchEvent(new Event('change', { bubbles: true }));
-                });
-            });
-
-            wrapper.appendChild(trigger);
-            wrapper.appendChild(menu);
-
-            // Hide the native select but keep it in the DOM for form submission.
-            select.style.position = 'absolute';
-            select.style.opacity = '0';
-            select.style.pointerEvents = 'none';
-            select.style.width = '1px';
-            select.style.height = '1px';
-            select.tabIndex = -1;
-
-            select.parentNode.insertBefore(wrapper, select);
-            wrapper.appendChild(select);
-
-            function closeMenu(){
+(function(){
+    var selects = document.querySelectorAll('select.field');
+    selects.forEach(function(select){
+        var options = Array.prototype.slice.call(select.options);
+        var wrapper = document.createElement('div');
+        wrapper.className = 'dd';
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'field dd-trigger w-full border rounded-lg px-3.5 py-2.5 text-sm';
+        var labelSpan = document.createElement('span');
+        labelSpan.className = 'dd-trigger-label';
+        var chevron = document.createElement('span');
+        chevron.className = 'dd-chevron';
+        chevron.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(chevron);
+        var menu = document.createElement('div');
+        menu.className = 'dd-menu';
+        var optionEls = [];
+        options.forEach(function(opt){
+            var optEl = document.createElement('div');
+            optEl.className = 'dd-option';
+            var textSpan = document.createElement('span');
+            textSpan.textContent = opt.textContent;
+            var check = document.createElement('span');
+            check.className = 'dd-option-check';
+            check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            optEl.appendChild(textSpan);
+            optEl.appendChild(check);
+            menu.appendChild(optEl);
+            optionEls.push(optEl);
+            if(opt.selected){
+                labelSpan.textContent = opt.textContent;
+                optEl.classList.add('is-selected');
+            }
+            optEl.addEventListener('click', function(){
+                select.value = opt.value;
+                labelSpan.textContent = opt.textContent;
+                optionEls.forEach(function(o){ o.classList.remove('is-selected'); });
+                optEl.classList.add('is-selected');
                 wrapper.classList.remove('is-open');
-            }
-            function openMenu(){
-                document.querySelectorAll('.dd.is-open').forEach(function(d){
-                    if (d !== wrapper) d.classList.remove('is-open');
-                });
-                wrapper.classList.add('is-open');
-            }
-
-            trigger.addEventListener('click', function(e){
-                e.stopPropagation();
-                if (wrapper.classList.contains('is-open')) {
-                    closeMenu();
-                } else {
-                    openMenu();
-                }
             });
-
-            // expose a programmatic "mark error" hook used by the validation script below
-            wrapper.markFieldError = function(){
-                trigger.classList.add('has-error');
-            };
-            wrapper.clearFieldError = function(){
-                trigger.classList.remove('has-error');
-            };
-            select._ddWrapper = wrapper;
         });
-
-        document.addEventListener('click', function(){
+        wrapper.appendChild(trigger);
+        wrapper.appendChild(menu);
+        select.style.cssText = 'position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;';
+        select.tabIndex = -1;
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+        trigger.addEventListener('click', function(e){
+            e.stopPropagation();
+            var isOpen = wrapper.classList.contains('is-open');
             document.querySelectorAll('.dd.is-open').forEach(function(d){ d.classList.remove('is-open'); });
+            if(!isOpen) wrapper.classList.add('is-open');
         });
-        document.addEventListener('keydown', function(e){
-            if (e.key === 'Escape') {
-                document.querySelectorAll('.dd.is-open').forEach(function(d){ d.classList.remove('is-open'); });
-            }
-        });
-    })();
+    });
+    document.addEventListener('click', function(){
+        document.querySelectorAll('.dd.is-open').forEach(function(d){ d.classList.remove('is-open'); });
+    });
+})();
 </script>
 
-<script>
-    // ---- Custom validation: replaces the native browser tooltip with inline messages ----
-    (function(){
-        var form = document.getElementById('predict-form');
-        if (!form) return;
-
-        function fieldContainer(field){
-            // The wrapping <div> that holds label + field, where we append the error message.
-            return field.closest('div');
-        }
-
-        function ensureErrorMsg(container, text){
-            var msg = container.querySelector('.field-error-msg');
-            if (!msg) {
-                msg = document.createElement('p');
-                msg.className = 'field-error-msg';
-                msg.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="13"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span></span>';
-                container.appendChild(msg);
-            }
-            msg.querySelector('span').textContent = text;
-            return msg;
-        }
-
-        function showError(field, text){
-            var container = fieldContainer(field);
-            var msg = ensureErrorMsg(container, text);
-            msg.classList.add('is-visible');
-
-            if (field.tagName === 'SELECT' && field._ddWrapper) {
-                field._ddWrapper.markFieldError();
-            } else {
-                field.classList.add('has-error');
-            }
-        }
-
-        function clearError(field){
-            var container = fieldContainer(field);
-            var msg = container.querySelector('.field-error-msg');
-            if (msg) msg.classList.remove('is-visible');
-
-            if (field.tagName === 'SELECT' && field._ddWrapper) {
-                field._ddWrapper.clearFieldError();
-            } else {
-                field.classList.remove('has-error');
-            }
-        }
-
-        function validateField(field){
-            if (!field.checkValidity()) {
-                var text = 'Kolom ini wajib diisi.';
-                if (field.validity.rangeUnderflow || field.validity.rangeOverflow) {
-                    text = 'Nilai harus antara ' + field.min + ' dan ' + field.max + '.';
-                } else if (field.validity.valueMissing) {
-                    text = 'Kolom ini wajib diisi.';
-                }
-                showError(field, text);
-                return false;
-            }
-            clearError(field);
-            return true;
-        }
-
-        var fields = form.querySelectorAll('input[required], select[required]');
-        fields.forEach(function(field){
-            field.addEventListener('blur', function(){ validateField(field); });
-            field.addEventListener('change', function(){ validateField(field); });
-            field.addEventListener('input', function(){
-                if (field.classList.contains('has-error') || (field._ddWrapper && field._ddWrapper.querySelector('.has-error'))) {
-                    validateField(field);
-                }
-            });
-        });
-
-        form.addEventListener('submit', function(e){
-            var allValid = true;
-            var firstInvalid = null;
-
-            fields.forEach(function(field){
-                var ok = validateField(field);
-                if (!ok) {
-                    allValid = false;
-                    if (!firstInvalid) firstInvalid = field;
-                }
-            });
-
-            if (!allValid) {
-                e.preventDefault();
-                if (firstInvalid) {
-                    var panel = firstInvalid.closest('.panel');
-                    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }
-        });
-    })();
-</script>
 </body>
 </html>
